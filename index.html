@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Devoir Python - ESTM</title>
+<style>
+  :root{
+    --bg:#0f1115;
+    --panel:#171a21;
+    --panel-2:#1f232c;
+    --accent:#5fd0a8;
+    --accent-2:#f5a623;
+    --danger:#e2574c;
+    --text:#e8e9ec;
+    --muted:#9aa1ad;
+    --border:#2b303b;
+    --mono: 'JetBrains Mono', 'Courier New', monospace;
+    --sans: 'Segoe UI', Roboto, Arial, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.5;
+  }
+  header{
+    background:var(--panel);
+    border-bottom:1px solid var(--border);
+    padding:20px 24px;
+    position:sticky;
+    top:0;
+    z-index:10;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  header h1{
+    margin:0;
+    font-size:1.3rem;
+    letter-spacing:0.5px;
+  }
+  header h1 span{color:var(--accent);}
+  .meta-form{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .meta-form input{
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:6px 10px;
+    border-radius:6px;
+    font-size:0.85rem;
+  }
+  #timer{
+    font-family:var(--mono);
+    font-size:1.1rem;
+    background:var(--panel-2);
+    padding:6px 14px;
+    border-radius:6px;
+    border:1px solid var(--border);
+    min-width:90px;
+    text-align:center;
+  }
+  #timer.low{
+    color:var(--danger);
+    border-color:var(--danger);
+    animation:pulse 1s infinite;
+  }
+  @keyframes pulse{
+    0%,100%{opacity:1;}
+    50%{opacity:0.5;}
+  }
+  main{
+    max-width:900px;
+    margin:0 auto;
+    padding:24px;
+  }
+  .warning-banner{
+    background:linear-gradient(90deg, var(--danger), #b8392f);
+    color:#fff;
+    padding:14px 18px;
+    border-radius:8px;
+    margin-bottom:20px;
+    font-size:0.95rem;
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+  }
+  .question{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:18px 20px;
+    margin-bottom:18px;
+  }
+  .question h3{
+    margin-top:0;
+    margin-bottom:10px;
+    font-size:1rem;
+    color:var(--accent);
+  }
+  .question h3 .qnum{
+    color:var(--text);
+    font-weight:700;
+    margin-right:6px;
+  }
+  pre{
+    background:#0b0d11;
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:12px 14px;
+    overflow-x:auto;
+    font-family:var(--mono);
+    font-size:0.88rem;
+    color:#cfe8dc;
+    margin:10px 0;
+  }
+  .options label{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px 10px;
+    border-radius:6px;
+    cursor:pointer;
+    transition:background 0.15s;
+    font-size:0.95rem;
+  }
+  .options label:hover{
+    background:var(--panel-2);
+  }
+  .options input{
+    accent-color:var(--accent);
+    width:16px;
+    height:16px;
+  }
+  .options label.checked{
+    background:var(--panel-2);
+    outline:1px solid var(--accent);
+  }
+  footer{
+    max-width:900px;
+    margin:0 auto;
+    padding:0 24px 60px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:14px;
+  }
+  button{
+    background:var(--accent);
+    color:#08130f;
+    border:none;
+    padding:12px 28px;
+    font-size:1rem;
+    font-weight:700;
+    border-radius:8px;
+    cursor:pointer;
+    transition:transform 0.1s, opacity 0.2s;
+  }
+  button:hover{
+    transform:translateY(-1px);
+    opacity:0.9;
+  }
+  button:disabled{
+    opacity:0.4;
+    cursor:not-allowed;
+  }
+  #penalty-info{
+    font-size:0.9rem;
+    color:var(--accent-2);
+  }
+
+  /* Overlay d'avertissement */
+  #overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.85);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    backdrop-filter: blur(3px);
+  }
+  #overlay.show{display:flex;}
+  .overlay-box{
+    background:var(--panel);
+    border:2px solid var(--danger);
+    border-radius:12px;
+    padding:32px 36px;
+    max-width:480px;
+    text-align:center;
+  }
+  .overlay-box h2{
+    color:var(--danger);
+    margin-top:0;
+  }
+  .overlay-box p{
+    color:var(--text);
+    font-size:1rem;
+  }
+  .overlay-box .penalty-count{
+    font-family:var(--mono);
+    font-size:2rem;
+    color:var(--accent-2);
+    margin:10px 0;
+  }
+  .overlay-box button{
+    margin-top:14px;
+    background:var(--danger);
+    color:#fff;
+  }
+
+  /* Ecran final */
+  #result-screen{
+    display:none;
+  }
+  #result-screen.show{display:block;}
+  #exam-screen.hidden{display:none;}
+  .result-card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:30px;
+    text-align:center;
+  }
+  .result-card .score{
+    font-size:3rem;
+    font-weight:800;
+    color:var(--accent);
+    font-family:var(--mono);
+  }
+  .result-card .score.penalized{
+    color:var(--danger);
+  }
+  .summary-box{
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:14px 16px;
+    margin-top:18px;
+    text-align:left;
+    font-size:0.95rem;
+  }
+  .summary-box div{
+    display:flex;
+    justify-content:space-between;
+    padding:3px 0;
+  }
+  .summary-box .total-row{
+    border-top:1px solid var(--border);
+    margin-top:6px;
+    padding-top:8px;
+    font-weight:700;
+    color:var(--accent);
+  }
+  .summary-box .total-row.penalized{color:var(--danger);}
+
+  /* Ecran de démarrage */
+  #start-screen .question{
+    text-align:left;
+  }
+  #start-screen ul{
+    color:var(--muted);
+    font-size:0.9rem;
+    padding-left:20px;
+  }
+  #start-screen ul li{margin-bottom:6px;}
+  .req-row{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    margin-bottom:10px;
+  }
+  .req-row label{font-size:0.9rem; min-width:90px;}
+  .req-row input{
+    flex:1;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:8px 10px;
+    border-radius:6px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== ECRAN DE DEMARRAGE ===================== -->
+<div id="start-screen">
+  <header>
+    <h1>ESTM · Examen <span>Python</span></h1>
+  </header>
+  <main>
+    <div class="warning-banner">
+      ⚠️ Cet devoir est surveillé électroniquement. Tout changement d'onglet, minimisation de fenêtre,
+      ou sortie de l'écran du devoir sera détecté et signalé. Le premier écart entraîne un simple
+      avertissement ; à partir du deuxième, <strong>0,5 point sera retiré de votre note finale par
+      écart supplémentaire</strong>.
+    </div>
+    <div class="question">
+      <h3>Informations de l'étudiant</h3>
+      <div class="req-row">
+        <label for="inp-nom">Nom :</label>
+        <input type="text" id="inp-nom" placeholder="Votre nom">
+      </div>
+      <div class="req-row">
+        <label for="inp-prenom">Prénom :</label>
+        <input type="text" id="inp-prenom" placeholder="Votre prénom">
+      </div>
+      <div class="req-row">
+        <label for="inp-classe">Classe :</label>
+        <input type="text" id="inp-classe" placeholder="Votre classe">
+      </div>
+      <ul>
+        <li>Durée : 2 heures (chronomètre démarre dès le début de l'examen).</li>
+        <li>20 questions à choix unique.</li>
+        <li>Restez sur cette page jusqu'à la soumission finale.</li>
+        <li>La note est calculée sur 20, puis pénalisée selon les écarts détectés.</li>
+      </ul>
+    </div>
+    <footer>
+      <span></span>
+      <button id="btn-start">Commencer le devoir</button>
+    </footer>
+  </main>
+</div>
+
+<!-- ===================== ECRAN DU DEVOIR ===================== -->
+<div id="exam-screen" class="hidden">
+  <header>
+    <h1>ESTM · Devoir <span>Python</span></h1>
+    <div id="timer">02:00:00</div>
+  </header>
+  <main id="questions-container"></main>
+  <footer>
+    <div id="penalty-info">Avertissements / sorties d'écran : <strong id="leave-count">0</strong></div>
+    <button id="btn-submit">Soumettre la copie</button>
+  </footer>
+</div>
+
+<!-- ===================== ECRAN DE RESULTAT ===================== -->
+<div id="result-screen">
+  <header>
+    <h1>ESTM · Devoir <span>Python</span></h1>
+  </header>
+  <main>
+    <div class="result-card">
+      <h2 id="result-name"></h2>
+      <div class="score" id="score-display"></div>
+      <p id="penalty-text"></p>
+      <div class="summary-box" id="summary-box"></div>
+    </div>
+  </main>
+</div>
+
+<!-- ===================== OVERLAY AVERTISSEMENT ===================== -->
+<div id="overlay">
+  <div class="overlay-box">
+    <h2 id="overlay-title">⚠️ Avertissement</h2>
+    <p id="overlay-text"></p>
+    <div class="penalty-count" id="overlay-penalty"></div>
+    <button id="overlay-close">Revenir à l'examen</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   DONNEES DU DEVOIR
+   ========================================================= */
+const QUESTIONS = [
+  {
+    text: "Quelle est la sortie du code suivant :",
+    code: "a = 5\nb = a - 2\nprint(a*b)",
+    options: ["3", "15", "10", "8"],
+    answer: 2,
+    explanation: "b = a - 2 = 5 - 2 = 3, donc a*b = 5 * 3 = 15."
+  },
+  {
+    text: "Quelle est la sortie du code suivant :",
+    code: "a = 7\na += 2\na = a*a + 1\nprint(a)",
+    options: ["82", "90", "6", "5"],
+    answer: 0,
+    explanation: "a += 2 donne a = 7 + 2 = 9. Ensuite a = a*a + 1 = 9*9 + 1 = 81 + 1 = 82."
+  },
+  {
+    text: "Quelle est la sortie du code suivant :",
+    code: "a = 7\nif a <= 3:\n    print(2*a-1)\nelif a <= 10:\n    print(3*a-2)\nelse:\n    print(4*a-3)",
+    options: ["13", "25", "7", "19"],
+    answer: 3,
+    explanation: "a = 7 n'est pas ≤ 3, mais il est ≤ 10, donc on exécute la branche elif : 3*a-2 = 3*7-2 = 19."
+  },
+  {
+    text: "Quelle est la sortie du code suivant :",
+    code: "for k in range(3):\n    print(k)",
+    options: ["1/2/3", "0/1/2", "0/3/6", "0/1/2/3"],
+    answer: 1,
+    explanation: "range(3) génère les valeurs 0, 1, 2 (3 valeurs, en commençant à 0)."
+  },
+  {
+    text: "Quelle est la sortie du code suivant :",
+    code: 'for lettre in "hello !":\n    print(lettre)',
+    options: ["Salut !", "S/a/l/u/t/ /!", "Salut/ /!", "h/e/l/l/o/ /!"],
+    answer: 3,
+    explanation: 'La boucle parcourt chaque caractère de la chaîne "hello !" un par un, y compris l\'espace : h, e, l, l, o, espace, !.'
+  },
+  {
+    text: "Quelle est la sortie du code suivant :",
+    code: "for k in range(1, 10, 3):\n    print(k)",
+    options: ["1/4/7", "1/4/7/10", "1/2/3/4/5/6/8/9", "1/10"],
+    answer: 0,
+    explanation: "range(1, 10, 3) commence à 1, s'arrête avant 10, avec un pas de 3 : 1, 4, 7 (10 serait exclu car 10 n'est pas < 10)."
+  },
+  {
+    text: "Quelle est la sortie du code suivant :",
+    code: "somme = 0\nfor n in range(5):\n    somme = somme + n**2\n    print(somme)",
+    options: ["0/1/4/9/16", "30", "55", "0/1/5/14/30"],
+    answer: 3,
+    explanation: "À chaque tour, somme s'accumule : n=0→0, n=1→0+1=1, n=2→1+4=5, n=3→5+9=14, n=4→14+16=30. La somme est affichée à chaque itération : 0, 1, 5, 14, 30."
+  },
+  {
+    text: 'Une variable v est initialisée par : v="2.0". L\'instruction type(v) renverra :',
+    code: null,
+    options: ["int", "float", "str", "list"],
+    answer: 2,
+    explanation: 'Les guillemets autour de 2.0 font de v une chaîne de caractères (str), même si son contenu ressemble à un nombre.'
+  },
+  {
+    text: 'On initialise une variable s par : s="Python is so cool". Quelle est la sortie de print(len(s)) ?',
+    code: null,
+    options: ["affichera 17", "affichera 10", "affichera 12", "affichera un message d'erreur"],
+    answer: 0,
+    explanation: 'La chaîne "Python is so cool" contient 17 caractères (lettres et espaces compris). La fonction len() compte tous les caractères de la chaîne.'
+  },
+  {
+    text: "Soit le code suivant : a = 5 ; a = a + 3. Que contient la variable a ?",
+    code: "a = 5\na = a + 3",
+    options: ["erreur", "3", "5", "8"],
+    answer: 3,
+    explanation: "a vaut 5, puis on réaffecte a = a + 3 = 5 + 3 = 8."
+  },
+  {
+    text: "Soit le code suivant. Que contient la variable a ?",
+    code: "a = 3\na = a + 2\na = 3 * a",
+    options: ["Je ne sais pas", "15", "a", "3"],
+    answer: 1,
+    explanation: "a = 3, puis a = a + 2 = 5, puis a = 3 * a = 3 * 5 = 15."
+  },
+  {
+    text: "Soit le code suivant. Que contient la variable a ?",
+    code: "a = 3\nb = 4\na = b",
+    options: ["rouge", "3", "4", "b"],
+    answer: 2,
+    explanation: "a prend la valeur de b au moment de l'affectation, donc a = 4. Le nom 'b' n'est pas stocké, seule sa valeur l'est."
+  },
+  {
+    text: "Soit le code suivant. Que contient la variable difference_carre ?",
+    code: "a = 9\nb = 2\ndifference_carre = (a - b) * (a + b)",
+    options: ["(a - b) * (a + b)", "77", "81", "78"],
+    answer: 1,
+    explanation: "(a-b)*(a+b) = (9-2)*(9+2) = 7*11 = 77."
+  },
+  {
+    text: "Soit le code suivant. Que contient la variable a ?",
+    code: "a = 5\na = a - 5 * a",
+    options: ["-20", "-15", "0", "-10"],
+    answer: 3,
+    explanation: "a - 5*a = a*(1-5) = a*(-4) = 5*(-4) = -20. (Attention à la priorité : la multiplication est faite avant la soustraction.)"
+  },
+  {
+    text: "Qu'affiche le code suivant ?",
+    code: 'age = 19\nif age >= 18:\n    print("Majeur")\nelse:\n    print("Mineur")',
+    options: ["Majeur", "Rien", "Mineur", "Error"],
+    answer: 0,
+    explanation: "19 >= 18 est vrai, donc la condition if est exécutée et affiche 'Majeur'."
+  },
+  {
+    text: "Qu'affiche le code suivant ?",
+    code: 'age = 15\nif age >= 18:\n    print("Majeur")\nelse:\n    print("Mineur")',
+    options: ["Majeur", "Rien", "Mineur", "Error"],
+    answer: 2,
+    explanation: "15 >= 18 est faux, donc on passe dans le bloc else et affiche 'Mineur'."
+  },
+  {
+    text: "Qu'affiche le code suivant ?",
+    code: 'age = " mon age "\nif age >= 18:\n    print("Majeur")\nelse:\n    print("Mineur")',
+    options: ["Majeur", "Rien", "Mineur", "Error"],
+    answer: 3,
+    explanation: "On ne peut pas comparer une chaîne de caractères (str) avec un entier (int) en Python : cela provoque une erreur (TypeError)."
+  },
+  {
+    text: "Qu'affiche ce programme lors de son exécution ?",
+    code: "for i in range(1, 5):\n    print(i)",
+    options: ["1234", "12345", "01234", "012345"],
+    answer: 0,
+    explanation: "range(1, 5) génère 1, 2, 3, 4 (s'arrête avant 5). Chaque valeur est affichée sur une ligne, ce qui donne 1, 2, 3, 4."
+  },
+  {
+    text: "Qu'affiche ce programme lors de son exécution ?",
+    code: "for i in range(1, 5):\n    print(2*i)",
+    options: ["2 4 6 8 10", "2 4 6 8", "2 4 8 16 32", "2 4 8 16"],
+    answer: 1,
+    explanation: "Pour i = 1, 2, 3, 4, on calcule 2*i, ce qui donne 2, 4, 6, 8."
+  },
+  {
+    text: "Qu'affiche ce programme lors de son exécution ? (2**i se lit 2 à la puissance i)",
+    code: "for i in range(1, 5):\n    print(2**i)",
+    options: ["2 4 6 8 10", "2 4 6 8", "2 4 8 16 32", "2 4 8 16"],
+    answer: 3,
+    explanation: "Pour i = 1, 2, 3, 4, on calcule 2^i, ce qui donne 2, 4, 8, 16."
+  }
+];
+
+const EXAM_DURATION = 2 * 60 * 60; // 2 heures en secondes
+const PENALTY_PER_LEAVE = 0.5;
+
+let userAnswers = new Array(QUESTIONS.length).fill(null);
+let leaveCount = 0;
+let timeLeft = EXAM_DURATION;
+let timerInterval = null;
+let examFinished = false;
+let studentInfo = {nom:"", prenom:"", classe:""};
+
+/* =========================================================
+   ECRAN DE DEMARRAGE
+   ========================================================= */
+document.getElementById("btn-start").addEventListener("click", () => {
+  studentInfo.nom = document.getElementById("inp-nom").value.trim();
+  studentInfo.prenom = document.getElementById("inp-prenom").value.trim();
+  studentInfo.classe = document.getElementById("inp-classe").value.trim();
+
+  if(!studentInfo.nom || !studentInfo.prenom){
+    alert("Merci de renseigner au moins votre nom et prénom avant de commencer.");
+    return;
+  }
+
+  document.getElementById("start-screen").classList.add("hidden");
+  document.getElementById("exam-screen").classList.remove("hidden");
+  buildQuestions();
+  startTimer();
+  enterFullscreenIfPossible();
+  setupMultiScreenWatch();
+});
+
+/* =========================================================
+   CONSTRUCTION DES QUESTIONS
+   ========================================================= */
+function buildQuestions(){
+  const container = document.getElementById("questions-container");
+  QUESTIONS.forEach((q, qi) => {
+    const div = document.createElement("div");
+    div.className = "question";
+
+    let html = `<h3><span class="qnum">${qi+1}.</span>${q.text}</h3>`;
+    if(q.code){
+      html += `<pre>${escapeHtml(q.code)}</pre>`;
+    }
+    html += `<div class="options">`;
+    q.options.forEach((opt, oi) => {
+      html += `
+        <label data-qi="${qi}" data-oi="${oi}">
+          <input type="radio" name="q${qi}" value="${oi}">
+          <span>${escapeHtml(opt)}</span>
+        </label>`;
+    });
+    html += `</div>`;
+    div.innerHTML = html;
+    container.appendChild(div);
+  });
+
+  // gestion de la sélection visuelle + sauvegarde des réponses
+  container.querySelectorAll('input[type="radio"]').forEach(input => {
+    input.addEventListener("change", (e) => {
+      const label = e.target.closest("label");
+      const qi = parseInt(label.dataset.qi);
+      const oi = parseInt(label.dataset.oi);
+      userAnswers[qi] = oi;
+
+      // retire la classe "checked" des autres labels de la même question
+      document.querySelectorAll(`label[data-qi="${qi}"]`).forEach(l => l.classList.remove("checked"));
+      label.classList.add("checked");
+    });
+  });
+}
+
+function escapeHtml(str){
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+/* =========================================================
+   CHRONOMETRE
+   ========================================================= */
+function startTimer(){
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    if(timeLeft <= 0){
+      timeLeft = 0;
+      updateTimerDisplay();
+      clearInterval(timerInterval);
+      finishExam(true); // temps écoulé -> soumission automatique
+      return;
+    }
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function updateTimerDisplay(){
+  const h = Math.floor(timeLeft / 3600);
+  const m = Math.floor((timeLeft % 3600) / 60);
+  const s = timeLeft % 60;
+  const display = [h, m, s].map(v => String(v).padStart(2, "0")).join(":");
+  const el = document.getElementById("timer");
+  el.textContent = display;
+  if(timeLeft <= 300){ // 5 dernières minutes
+    el.classList.add("low");
+  }
+}
+
+/* =========================================================
+   SURVEILLANCE D'ECRAN (visibilitychange uniquement)
+   ========================================================= */
+function enterFullscreenIfPossible(){
+  try{
+    const el = document.documentElement;
+    if(el.requestFullscreen){
+      el.requestFullscreen().catch(() => {});
+    }
+  }catch(e){
+    // ignore - certains environnements (iframes) bloquent le plein ecran
+  }
+}
+
+let lastLeaveTime = 0;
+
+function handleScreenLeave(reasonText){
+  if(examFinished) return;
+  if(document.getElementById("exam-screen").classList.contains("hidden")) return;
+
+  // évite les doublons si plusieurs evenements se déclenchent en meme temps
+  const now = Date.now();
+  if(now - lastLeaveTime < 1000) return;
+  lastLeaveTime = now;
+
+  leaveCount++;
+  document.getElementById("leave-count").textContent = leaveCount;
+
+  const overlay = document.getElementById("overlay");
+  const title = document.getElementById("overlay-title");
+  const text = document.getElementById("overlay-text");
+  const penaltyEl = document.getElementById("overlay-penalty");
+
+  const defaultReason = "Vous avez quitté la fenêtre ou l'onglet de l'examen";
+  const reason = reasonText || defaultReason;
+
+  if(leaveCount === 1){
+    title.textContent = "⚠️ Avertissement (1/1)";
+    text.textContent = `${reason}. Ceci est un premier et dernier avertissement. À partir du prochain écart, une pénalité de 0,5 point sera appliquée à votre note finale, à chaque fois.`;
+    penaltyEl.textContent = "";
+  } else {
+    const totalPenalty = (leaveCount - 1) * PENALTY_PER_LEAVE;
+    title.textContent = "🚫 Écart détecté — pénalité appliquée";
+    text.textContent = `${reason} (écart n°${leaveCount}). Une pénalité de 0,5 point a été ajoutée à votre note finale.`;
+    penaltyEl.textContent = `- ${totalPenalty.toFixed(1)} pt`;
+  }
+
+  overlay.classList.add("show");
+}
+
+document.getElementById("overlay-close").addEventListener("click", () => {
+  document.getElementById("overlay").classList.remove("show");
+});
+
+// seul signal fiable pour detecter un changement d'onglet / minimisation
+document.addEventListener("visibilitychange", () => {
+  if(document.hidden){
+    handleScreenLeave("Vous avez quitté l'onglet ou minimisé la fenêtre de l'examen");
+  }
+});
+
+/* =========================================================
+   DETECTION DE CONFIGURATION MULTI-ECRANS
+   ========================================================= */
+let multiScreenWarned = false;
+
+function checkMultiScreen(){
+  if(multiScreenWarned) return;
+
+  // API moderne (Chrome/Edge) : Window Management API
+  if(window.getScreenDetails){
+    navigator.permissions?.query?.({ name: "window-management" })
+      .then(() => {
+        window.getScreenDetails().then(details => {
+          if(details.screens && details.screens.length > 1){
+            multiScreenWarned = true;
+            handleScreenLeave("Une configuration à plusieurs écrans a été détectée");
+          }
+        }).catch(() => {});
+      })
+      .catch(() => {
+        // permission non accordée : on essaie quand même getScreenDetails directement
+        window.getScreenDetails().then(details => {
+          if(details.screens && details.screens.length > 1){
+            multiScreenWarned = true;
+            handleScreenLeave("Une configuration à plusieurs écrans a été détectée");
+          }
+        }).catch(() => {});
+      });
+    return;
+  }
+
+  // API de repli : screen.isExtended (Chrome récents)
+  if(typeof window.screen.isExtended === "boolean" && window.screen.isExtended){
+    multiScreenWarned = true;
+    handleScreenLeave("Une configuration à plusieurs écrans a été détectée");
+  }
+}
+
+function setupMultiScreenWatch(){
+  // verification initiale (apres un court delai pour laisser le navigateur s'initialiser)
+  setTimeout(checkMultiScreen, 1000);
+
+  // re-verification periodique pendant tout l'examen (ex: branchement d'un 2e ecran en cours)
+  setInterval(() => {
+    if(!examFinished) checkMultiScreen();
+  }, 15000);
+}
+
+// empêche le clic droit / sortie via menu contextuel pendant l'examen
+document.addEventListener("contextmenu", (e) => {
+  if(!examFinished && document.getElementById("exam-screen").classList.contains("hidden") === false){
+    e.preventDefault();
+  }
+});
+
+// avertissement avant fermeture/rafraichissement de la page
+window.addEventListener("beforeunload", (e) => {
+  if(!examFinished && document.getElementById("exam-screen").classList.contains("hidden") === false){
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+
+/* =========================================================
+   SOUMISSION ET RESULTATS
+   ========================================================= */
+document.getElementById("btn-submit").addEventListener("click", () => {
+  finishExam(false);
+});
+
+function finishExam(autoSubmit){
+  examFinished = true;
+  clearInterval(timerInterval);
+  document.getElementById("overlay").classList.remove("show");
+
+  if(document.exitFullscreen && document.fullscreenElement){
+    document.exitFullscreen().catch(() => {});
+  }
+
+  // calcul du score
+  let correctCount = 0;
+  QUESTIONS.forEach((q, qi) => {
+    if(userAnswers[qi] === q.answer) correctCount++;
+  });
+
+  const baseScore = (correctCount / QUESTIONS.length) * 20;
+  const penaltyCount = Math.max(0, leaveCount - 1);
+  const totalPenalty = penaltyCount * PENALTY_PER_LEAVE;
+  let finalScore = baseScore - totalPenalty;
+  if(finalScore < 0) finalScore = 0;
+
+  // affichage du resultat
+  document.getElementById("exam-screen").classList.add("hidden");
+  const resultScreen = document.getElementById("result-screen");
+  resultScreen.classList.add("show");
+
+  document.getElementById("result-name").textContent =
+    `${studentInfo.prenom} ${studentInfo.nom}${studentInfo.classe ? " — " + studentInfo.classe : ""}`;
+
+  const scoreDisplay = document.getElementById("score-display");
+  scoreDisplay.textContent = `${finalScore.toFixed(2)} / 20`;
+  if(totalPenalty > 0) scoreDisplay.classList.add("penalized");
+
+  const penaltyText = document.getElementById("penalty-text");
+  if(autoSubmit){
+    penaltyText.textContent = "Temps écoulé : la copie a été soumise automatiquement.";
+  } else {
+    penaltyText.textContent = "Copie soumise avec succès.";
+  }
+
+  // boîte récapitulative du calcul de la note
+  const summaryBox = document.getElementById("summary-box");
+  let summaryHtml = `
+    <div><span>Bonnes réponses</span><span>${correctCount} / ${QUESTIONS.length}</span></div>
+    <div><span>Note brute (sur 20)</span><span>${baseScore.toFixed(2)} / 20</span></div>
+  `;
+  if(leaveCount === 0){
+    summaryHtml += `<div><span>Sorties d'écran détectées</span><span>0</span></div>`;
+  } else if(leaveCount === 1){
+    summaryHtml += `<div><span>Sorties d'écran détectées</span><span>1 (avertissement, sans pénalité)</span></div>`;
+  } else {
+    summaryHtml += `<div><span>Sorties d'écran détectées</span><span>${leaveCount} (1 avertissement + ${penaltyCount} pénalisée(s))</span></div>`;
+    summaryHtml += `<div><span>Pénalité totale</span><span>- ${totalPenalty.toFixed(1)} pt</span></div>`;
+  }
+  summaryHtml += `<div class="total-row ${totalPenalty > 0 ? "penalized" : ""}"><span>Note finale</span><span>${finalScore.toFixed(2)} / 20</span></div>`;
+  summaryBox.innerHTML = summaryHtml;
+}
+</script>
+
+</body>
+</html>
